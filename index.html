@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Developer Curriculum — A Self-Directed Learning Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #f3ece0;
+    --paper-soft:   #ebe3d3;
+    --paper-warm:   #e8dfcc;
+    --paper-card:   #faf5ea;
+    --ink:          #1b1612;
+    --ink-soft:     #4a4239;
+    --ink-faint:    #8a7f6f;
+    --rule:         #cdc2ad;
+    --accent:       #b8451f;
+    --accent-deep:  #8a3214;
+    --gold:         #a37c2c;
+    --success:      #4a6b3a;
+    --display:      'Instrument Serif', Georgia, serif;
+    --body:         'Newsreader', Georgia, serif;
+    --mono:         'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(at 8% 4%, rgba(184, 69, 31, 0.06) 0%, transparent 45%),
+      radial-gradient(at 92% 96%, rgba(163, 124, 44, 0.07) 0%, transparent 50%);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.15 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: multiply;
+  }
+
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 80px 48px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ============ HERO ============ */
+  header.hero {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 56px;
+    margin-bottom: 72px;
+    position: relative;
+  }
+
+  .meta-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .meta-line .left { display: flex; align-items: center; gap: 12px; }
+  .meta-line .dot {
+    width: 4px; height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  h1.title {
+    font-family: var(--display);
+    font-size: clamp(56px, 9vw, 124px);
+    line-height: 0.92;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+
+  h1.title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-family: var(--body);
+    font-size: clamp(20px, 2.2vw, 26px);
+    color: var(--ink-soft);
+    max-width: 720px;
+    font-weight: 300;
+    line-height: 1.5;
+    margin-bottom: 36px;
+  }
+
+  .subtitle em { font-style: italic; }
+
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.06em;
+  }
+
+  .hero-meta .stat-num {
+    font-family: var(--display);
+    font-size: 32px;
+    color: var(--accent);
+    font-style: italic;
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  /* ============ COURSE GRID ============ */
+  .courses-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .courses-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+    margin-bottom: 80px;
+  }
+
+  @media (max-width: 800px) {
+    .container { padding: 48px 24px; }
+    .grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+
+  .course-card {
+    position: relative;
+    display: block;
+    padding: 40px 36px 36px;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    color: var(--ink);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .course-card.available {
+    cursor: pointer;
+  }
+
+  .course-card.available:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 32px 48px -16px rgba(27, 22, 18, 0.18);
+  }
+
+  .course-card.available:hover .course-num {
+    color: var(--accent);
+  }
+
+  .course-card.available:hover .read-more {
+    color: var(--accent);
+    gap: 16px;
+  }
+
+  .course-card.coming-soon {
+    opacity: 0.62;
+    cursor: not-allowed;
+  }
+
+  .course-card.coming-soon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 12px,
+      rgba(138, 127, 111, 0.04) 12px,
+      rgba(138, 127, 111, 0.04) 24px
+    );
+    pointer-events: none;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+  }
+
+  .course-num {
+    font-family: var(--display);
+    font-size: 64px;
+    line-height: 1;
+    font-style: italic;
+    color: var(--ink-faint);
+    transition: color 0.3s ease;
+  }
+
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border: 1px solid;
+  }
+
+  .status-pill.available {
+    color: var(--success);
+    border-color: var(--success);
+    background: rgba(74, 107, 58, 0.05);
+  }
+
+  .status-pill.soon {
+    color: var(--ink-faint);
+    border-color: var(--rule);
+  }
+
+  h2.card-title {
+    font-family: var(--display);
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  h2.card-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .card-description {
+    font-size: 16px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .card-topics {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    padding-top: 18px;
+    border-top: 1px dashed var(--rule);
+    margin-bottom: 18px;
+    line-height: 1.7;
+  }
+
+  .card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .read-more {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    transition: all 0.3s ease;
+    font-weight: 500;
+  }
+
+  .coming-soon .read-more { color: var(--ink-faint); }
+
+  /* ============ FOOTER ============ */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 48px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 48px;
+  }
+
+  @media (max-width: 700px) {
+    footer { grid-template-columns: 1fr; }
+  }
+
+  .footer-blurb h3 {
+    font-family: var(--display);
+    font-size: 32px;
+    font-style: italic;
+    font-weight: 400;
+    margin-bottom: 16px;
+  }
+
+  .footer-blurb p {
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+    max-width: 580px;
+  }
+
+  .footer-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    line-height: 2;
+  }
+
+  .footer-meta .label {
+    color: var(--ink);
+    display: block;
+    margin-top: 12px;
+  }
+
+  .footer-meta .label:first-child { margin-top: 0; }
+
+  /* Decorative ornament between sections */
+  .ornament {
+    text-align: center;
+    color: var(--accent);
+    font-family: var(--display);
+    font-size: 24px;
+    font-style: italic;
+    margin: 40px 0;
+    letter-spacing: 0.5em;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="hero">
+      <div class="meta-line">
+        <div class="left">
+          <span>The Curriculum</span>
+          <span class="dot"></span>
+          <span>Vol. 01</span>
+          <span class="dot"></span>
+          <span>For Working Developers</span>
+        </div>
+        <span>Free · Self-Paced</span>
+      </div>
+
+      <h1 class="title">The AI Developer<br><em>Curriculum</em></h1>
+
+      <p class="subtitle">Four short courses to take a working developer — Salesforce, web, or AWS background — from <em>curious about AI</em> to <em>shipping AI features in production</em>.</p>
+
+      <div class="hero-meta">
+        <div>
+          <span class="stat-num">04</span>
+          <span>Courses</span>
+        </div>
+        <div>
+          <span class="stat-num">20</span>
+          <span>Lessons</span>
+        </div>
+        <div>
+          <span class="stat-num">~12h</span>
+          <span>Total time</span>
+        </div>
+        <div>
+          <span class="stat-num">$0</span>
+          <span>Cost</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="courses-label">
+      <span>Course Catalogue</span>
+    </div>
+
+    <div class="grid">
+
+      <!-- COURSE 01 -->
+      <a class="course-card available" href="./ai-coding-assistants-course.html">
+        <div class="card-top">
+          <div class="course-num">01</div>
+          <div class="status-pill available">● Available</div>
+        </div>
+        <h2 class="card-title">AI Coding <em>Assistants</em></h2>
+        <p class="card-description">Master the four tools every modern developer should know — Claude Code, Cursor, GitHub Copilot, and Amazon Q Developer. Learn which to reach for and when.</p>
+        <div class="card-topics">
+          Claude Code · Cursor IDE · GitHub Copilot ·<br>
+          Amazon Q Developer · Choosing your stack
+        </div>
+        <div class="card-bottom">
+          <span>5 Lessons · ~3h</span>
+          <span class="read-more">Begin →</span>
+        </div>
+      </a>
+
+      <!-- COURSE 02 -->
+      <div class="course-card coming-soon">
+        <div class="card-top">
+          <div class="course-num">02</div>
+          <div class="status-pill soon">Coming Soon</div>
+        </div>
+        <h2 class="card-title">Salesforce <em>+ AI</em></h2>
+        <p class="card-description">Become an Agentforce-ready Salesforce developer. From Einstein and Prompt Builder to building agents with Flow actions and shipping with Agentforce Vibes.</p>
+        <div class="card-topics">
+          Einstein Generative AI · Prompt Builder ·<br>
+          Agentforce agents · Agentforce Vibes · AI Associate prep
+        </div>
+        <div class="card-bottom">
+          <span>5 Lessons · ~3h</span>
+          <span class="read-more">Locked</span>
+        </div>
+      </div>
+
+      <!-- COURSE 03 -->
+      <div class="course-card coming-soon">
+        <div class="card-top">
+          <div class="course-num">03</div>
+          <div class="status-pill soon">Coming Soon</div>
+        </div>
+        <h2 class="card-title">AI on <em>AWS</em></h2>
+        <p class="card-description">Turn your existing AWS skills into AI engineering chops. Build production-grade GenAI apps with Bedrock, Knowledge Bases, Agents, and AgentCore.</p>
+        <div class="card-topics">
+          Amazon Bedrock · Knowledge Bases (RAG) ·<br>
+          Bedrock Agents · AgentCore · Lambda + Bedrock patterns
+        </div>
+        <div class="card-bottom">
+          <span>5 Lessons · ~3h</span>
+          <span class="read-more">Locked</span>
+        </div>
+      </div>
+
+      <!-- COURSE 04 -->
+      <div class="course-card coming-soon">
+        <div class="card-top">
+          <div class="course-num">04</div>
+          <div class="status-pill soon">Coming Soon</div>
+        </div>
+        <h2 class="card-title">Web Apps <em>+ LLMs</em></h2>
+        <p class="card-description">Integrate large language models into the web apps you already build. APIs, streaming, RAG, function calling, and the Model Context Protocol — explained for builders.</p>
+        <div class="card-topics">
+          Anthropic & OpenAI APIs · Prompt engineering ·<br>
+          RAG · Function calling / tool use · MCP
+        </div>
+        <div class="card-bottom">
+          <span>5 Lessons · ~3h</span>
+          <span class="read-more">Locked</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="ornament">· · ·</div>
+
+    <footer>
+      <div class="footer-blurb">
+        <h3>About this curriculum</h3>
+        <p>Built for developers who already ship code — and want to add AI to the toolkit without wading through hours of hype videos or paying for bootcamps that go stale every six months.</p>
+        <p>Every lesson links to a free YouTube video from a known instructor, distills the key takeaways, and ends with a short knowledge check.</p>
+      </div>
+      <div class="footer-meta">
+        <span class="label">Format</span>
+        Video + notes + quiz
+        <span class="label">Cost</span>
+        Free, forever
+        <span class="label">Prereq</span>
+        Working dev skills
+        <span class="label">Updated</span>
+        2026
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

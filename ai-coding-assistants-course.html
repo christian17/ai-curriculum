@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Coding Assistants — A Practical Course for Developers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #f3ece0;
+    --paper-soft:   #ebe3d3;
+    --paper-warm:   #e8dfcc;
+    --ink:          #1b1612;
+    --ink-soft:     #4a4239;
+    --ink-faint:    #8a7f6f;
+    --rule:         #cdc2ad;
+    --accent:       #b8451f;
+    --accent-deep:  #8a3214;
+    --gold:         #a37c2c;
+    --success:      #4a6b3a;
+    --error:        #a13a2a;
+    --display:      'Instrument Serif', Georgia, serif;
+    --body:         'Newsreader', Georgia, serif;
+    --mono:         'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(at 12% 8%, rgba(184, 69, 31, 0.05) 0%, transparent 40%),
+      radial-gradient(at 88% 92%, rgba(163, 124, 44, 0.06) 0%, transparent 45%);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.15 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: multiply;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 60px 48px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ============ HEADER ============ */
+  header.course-header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 36px;
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .breadcrumb {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .breadcrumb .dot {
+    width: 4px; height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  h1.course-title {
+    font-family: var(--display);
+    font-size: clamp(48px, 7vw, 92px);
+    line-height: 0.95;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  h1.course-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .course-subtitle {
+    font-family: var(--body);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink-soft);
+    max-width: 640px;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .progress-bar {
+    flex: 1;
+    max-width: 320px;
+    height: 4px;
+    background: var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============ LAYOUT ============ */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .container { padding: 40px 24px; }
+    .layout { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* ============ SIDEBAR ============ */
+  aside.lessons-nav {
+    position: sticky;
+    top: 32px;
+  }
+
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 16px;
+  }
+
+  ol.lesson-list {
+    list-style: none;
+  }
+
+  .lesson-item {
+    display: grid;
+    grid-template-columns: 32px 1fr 16px;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--ink-soft);
+  }
+
+  .lesson-item:hover {
+    color: var(--ink);
+    transform: translateX(2px);
+  }
+
+  .lesson-item.active {
+    color: var(--ink);
+  }
+
+  .lesson-item.active .lesson-num-display {
+    color: var(--accent);
+  }
+
+  .lesson-num-display {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding-top: 2px;
+  }
+
+  .lesson-title-display {
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  .lesson-status-display {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink-faint);
+    text-align: right;
+    padding-top: 1px;
+  }
+
+  .lesson-item.completed .lesson-status-display {
+    color: var(--success);
+  }
+
+  .lesson-item.completed .lesson-num-display::before {
+    content: '✓ ';
+    color: var(--success);
+  }
+
+  /* ============ MAIN VIEW ============ */
+  main.lesson-view {
+    min-width: 0;
+  }
+
+  .lesson-header {
+    margin-bottom: 36px;
+  }
+
+  .lesson-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 6px 0;
+    border-top: 2px solid var(--accent);
+    margin-bottom: 18px;
+  }
+
+  h2.lesson-title-main {
+    font-family: var(--display);
+    font-size: clamp(36px, 4.5vw, 56px);
+    line-height: 1.05;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  h2.lesson-title-main em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .lesson-description {
+    font-size: 19px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 720px;
+  }
+
+  /* ============ VIDEO ============ */
+  .video-section {
+    margin: 40px 0;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .video-wrap {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    background: var(--ink);
+    overflow: hidden;
+    box-shadow: 0 24px 48px -16px rgba(27, 22, 18, 0.25);
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+  }
+
+  .video-wrap:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 32px 56px -16px rgba(27, 22, 18, 0.35);
+  }
+
+  .video-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 0.25s ease;
+  }
+
+  .video-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+      rgba(27, 22, 18, 0.15) 0%,
+      rgba(27, 22, 18, 0.35) 100%);
+    transition: background 0.25s ease;
+  }
+
+  .video-wrap:hover::after {
+    background: linear-gradient(135deg,
+      rgba(184, 69, 31, 0.25) 0%,
+      rgba(27, 22, 18, 0.55) 100%);
+  }
+
+  .play-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 84px;
+    height: 84px;
+    background: var(--paper);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .video-wrap:hover .play-button {
+    background: var(--accent);
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  .play-button svg {
+    width: 32px;
+    height: 32px;
+    fill: var(--accent);
+    margin-left: 4px;
+    transition: fill 0.25s ease;
+  }
+
+  .video-wrap:hover .play-button svg {
+    fill: var(--paper);
+  }
+
+  .play-label {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--paper);
+    padding: 8px 14px;
+    background: rgba(27, 22, 18, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .video-meta {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .video-meta a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .video-meta a:hover { color: var(--accent-deep); }
+
+  /* ============ NOTES ============ */
+  .notes-section {
+    margin: 48px 0;
+    padding: 32px;
+    background: var(--paper-soft);
+    border-left: 3px solid var(--accent);
+  }
+
+  .notes-section h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 400;
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  .notes-section ul {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .notes-section li {
+    padding: 8px 0 8px 28px;
+    position: relative;
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+
+  .notes-section li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  .notes-section code {
+    font-family: var(--mono);
+    background: rgba(184, 69, 31, 0.1);
+    padding: 1px 6px;
+    font-size: 14px;
+    color: var(--accent-deep);
+  }
+
+  /* ============ QUIZ ============ */
+  .quiz-section {
+    margin: 56px 0;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .quiz-header {
+    margin-bottom: 32px;
+  }
+
+  .quiz-header h3 {
+    font-family: var(--display);
+    font-size: 40px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .quiz-header .quiz-meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .question-block {
+    margin-bottom: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .question-block:last-of-type {
+    border-bottom: none;
+  }
+
+  .question-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .question-text {
+    font-family: var(--display);
+    font-size: 24px;
+    line-height: 1.35;
+    margin-bottom: 20px;
+    color: var(--ink);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--paper-soft);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 17px;
+    color: var(--ink-soft);
+  }
+
+  .option-label:hover {
+    background: var(--paper-warm);
+    color: var(--ink);
+  }
+
+  .option-label input[type="radio"] {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 50%;
+    margin-top: 3px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.15s;
+  }
+
+  .option-label input[type="radio"]:checked {
+    border-color: var(--accent);
+  }
+
+  .option-label input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .option-label input[type="radio"]:checked ~ .option-text {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .option-letter {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Result states */
+  .option-label.correct {
+    background: rgba(74, 107, 58, 0.12);
+    border-color: var(--success);
+  }
+
+  .option-label.incorrect {
+    background: rgba(161, 58, 42, 0.1);
+    border-color: var(--error);
+  }
+
+  .option-label.correct .option-letter,
+  .option-label.correct .option-text { color: var(--success); }
+  .option-label.incorrect .option-letter,
+  .option-label.incorrect .option-text { color: var(--error); }
+
+  .feedback {
+    margin-top: 14px;
+    padding: 14px 18px;
+    font-size: 15px;
+    border-left: 2px solid;
+    background: var(--paper);
+    font-style: italic;
+    color: var(--ink-soft);
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { border-color: var(--success); }
+  .feedback.incorrect { border-color: var(--error); }
+
+  /* Quiz actions */
+  .quiz-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  button.btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  button.btn:hover {
+    background: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  button.btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+
+  button.btn.secondary:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  button.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .score-display {
+    font-family: var(--display);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .score-display .score-value {
+    font-family: var(--mono);
+    font-style: normal;
+    color: var(--accent);
+    font-size: 18px;
+    margin-left: 8px;
+  }
+
+  /* ============ LESSON FOOTER NAV ============ */
+  .lesson-footer-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .nav-btn {
+    flex: 1;
+    max-width: 280px;
+    padding: 20px 24px;
+    background: transparent;
+    border: 1px solid var(--rule);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .nav-btn:hover {
+    background: var(--paper-soft);
+    border-color: var(--ink);
+  }
+
+  .nav-btn.next { text-align: right; margin-left: auto; }
+
+  .nav-btn-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .nav-btn-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-style: italic;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* ============ COMPLETION CARD ============ */
+  .completion-card {
+    display: none;
+    margin: 40px 0;
+    padding: 40px;
+    background: linear-gradient(135deg, var(--paper-warm) 0%, var(--paper-soft) 100%);
+    border: 1px solid var(--accent);
+    text-align: center;
+  }
+
+  .completion-card.show { display: block; }
+
+  .completion-card h4 {
+    font-family: var(--display);
+    font-size: 36px;
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .completion-card p {
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="course-header">
+      <div class="breadcrumb">
+        <span>Course</span>
+        <span class="dot"></span>
+        <span>01 / Coding</span>
+        <span class="dot"></span>
+        <span id="lesson-count-display">5 Lessons</span>
+      </div>
+      <h1 class="course-title">AI Coding <em>Assistants</em></h1>
+      <p class="course-subtitle">A practical learning path for working developers — from Claude Code in your terminal to Amazon Q in your AWS console.</p>
+      <div class="progress-row">
+        <span>Progress</span>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span id="progress-text">0 / 5 completed</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="lessons-nav">
+        <div class="nav-label">Lessons</div>
+        <ol class="lesson-list" id="lesson-list"></ol>
+      </aside>
+
+      <main class="lesson-view" id="lesson-view">
+        <!-- populated by JS -->
+      </main>
+    </div>
+  </div>
+
+<script>
+  // ====================================================================
+  // COURSE DATA
+  // ====================================================================
+  const lessons = [
+    {
+      id: 0,
+      title: "Claude Code",
+      titleAccent: "the CLI power tool",
+      description: "Anthropic's terminal-native coding agent. Best at multi-file refactors, codebase-wide reasoning, and tasks where you want the AI to truly drive — not just suggest.",
+      videoId: "eMZmDH3T2bY",
+      videoTitle: "Claude Code Tutorial for Beginners",
+      videoAuthor: "Volo Builds",
+      notes: [
+        "Install via <code>npm install -g @anthropic-ai/claude-code</code> and run <code>claude</code> in any project directory",
+        "Drop a <code>CLAUDE.md</code> file in your repo to give Claude persistent context (conventions, key files, your stack)",
+        "Best for: multi-file refactors, writing tests across modules, debugging across a whole codebase",
+        "Supports MCP (Model Context Protocol) servers to connect to Salesforce, GitHub, databases, and more",
+        "Use it agentically — let it run, edit, test, and iterate rather than copy-pasting one line at a time"
+      ],
+      quiz: [
+        {
+          q: "What is Claude Code primarily designed for?",
+          options: [
+            "Generating images from prompts",
+            "Providing AI assistance directly in your terminal / CLI",
+            "Replacing your version control system",
+            "Hosting web applications"
+          ],
+          answer: 1,
+          feedback: "Claude Code is a CLI agent — it lives in your terminal and operates on your real filesystem, not in a browser or IDE plugin."
+        },
+        {
+          q: "Which file gives Claude Code persistent context about your project?",
+          options: [
+            ".env",
+            "package.json",
+            "CLAUDE.md",
+            "config.yaml"
+          ],
+          answer: 2,
+          feedback: "CLAUDE.md is the convention — Claude reads it on every session so you don't have to re-explain your stack and conventions."
+        },
+        {
+          q: "Which task plays to Claude Code's strengths over an inline autocomplete tool?",
+          options: [
+            "Single-line autocomplete while you type",
+            "Multi-file refactors and codebase-wide changes",
+            "Image generation",
+            "Database administration"
+          ],
+          answer: 1,
+          feedback: "Inline autocomplete is Copilot territory. Claude Code shines when the work spans many files or requires planning across a whole project."
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Cursor",
+      titleAccent: "the AI-native IDE",
+      description: "A fork of VS Code rebuilt around AI. If you live in an editor and want inline edits, codebase chat, and agentic multi-file changes in one tool — this is it.",
+      videoId: "l30Eb76Tk5s",
+      videoTitle: "Cursor 2.0 — Full Tutorial for Beginners",
+      videoAuthor: "Volo Builds",
+      notes: [
+        "<code>Cmd/Ctrl + K</code> opens inline edit — highlight code, describe the change, accept the diff",
+        "<code>Cmd/Ctrl + L</code> opens chat scoped to your codebase (indexed automatically)",
+        "<code>Composer</code> handles multi-file changes — describe a feature, review the diff across files, apply",
+        "Use <code>.cursorrules</code> to enforce conventions for your project (similar to CLAUDE.md)",
+        "Free tier is usable; Pro tier unlocks more requests and access to the strongest models"
+      ],
+      quiz: [
+        {
+          q: "Cursor is best described as:",
+          options: [
+            "A standalone CLI tool",
+            "An AI-native code editor forked from VS Code",
+            "A web-based notebook environment",
+            "A cloud IDE running in the browser"
+          ],
+          answer: 1,
+          feedback: "Cursor is a desktop editor — a VS Code fork with AI woven into the editing surface itself."
+        },
+        {
+          q: "Which shortcut opens Cursor's inline edit feature?",
+          options: [
+            "Cmd/Ctrl + S",
+            "Cmd/Ctrl + K",
+            "Cmd/Ctrl + Z",
+            "Cmd/Ctrl + P"
+          ],
+          answer: 1,
+          feedback: "Cmd/Ctrl + K is the inline edit. Cmd/Ctrl + L opens chat. These two are the keystrokes you'll use most."
+        },
+        {
+          q: "What is Cursor's Composer feature designed for?",
+          options: [
+            "Composing emails",
+            "Driving multi-file changes from a single natural-language instruction",
+            "Composing music",
+            "Compiling your code"
+          ],
+          answer: 1,
+          feedback: "Composer turns one prompt into a coordinated diff across many files — the closest editor equivalent of agentic work."
+        }
+      ]
+    },
+    {
+      id: 2,
+      title: "GitHub Copilot",
+      titleAccent: "the inline classic",
+      description: "The original AI coding assistant. Strongest at inline completions inside your existing editor (VS Code, Visual Studio, JetBrains, Neovim). Free tier now available for individuals.",
+      videoId: "SJqGYwRq0uc",
+      videoTitle: "How to use GitHub Copilot — The Complete Beginner's Guide",
+      videoAuthor: "GitHub",
+      notes: [
+        "Inline ghost-text suggestions as you type — press Tab to accept",
+        "Copilot Chat: explain code, write tests, generate commit messages, refactor selections",
+        "Copilot Edits: a Composer-like flow for multi-file changes",
+        "Free tier covers individual developers, students, teachers, and OSS maintainers (with usage limits)",
+        "Multi-model: choose between GPT, Claude, and Gemini for chat depending on the task"
+      ],
+      quiz: [
+        {
+          q: "What is GitHub Copilot's primary mode of operation?",
+          options: [
+            "Standalone CLI agent",
+            "Inline code suggestions inside your IDE as you type",
+            "Cloud-hosted notebook",
+            "Browser-only chatbot"
+          ],
+          answer: 1,
+          feedback: "Copilot's signature interaction is the ghost-text completion that appears as you type — accept with Tab."
+        },
+        {
+          q: "Which of these is a real GitHub Copilot Chat feature?",
+          options: [
+            "Generating commit messages and explaining code",
+            "Compiling binaries on your behalf",
+            "Hosting Git repositories",
+            "Managing AWS infrastructure"
+          ],
+          answer: 0,
+          feedback: "Copilot Chat does explanations, tests, refactors, and commit messages. Repo hosting is GitHub itself, not Copilot."
+        },
+        {
+          q: "Who can use GitHub Copilot's free tier?",
+          options: [
+            "Only enterprise customers",
+            "Students, teachers, OSS maintainers, and individuals — with usage limits",
+            "Only paid Microsoft customers",
+            "Nobody — it is fully paid"
+          ],
+          answer: 1,
+          feedback: "GitHub opened a free individual tier in 2024–2025. Verified students and OSS maintainers get more generous limits."
+        }
+      ]
+    },
+    {
+      id: 3,
+      title: "Amazon Q Developer",
+      titleAccent: "the AWS-aware assistant",
+      description: "Amazon's AI dev assistant — deeply integrated with AWS services, the Management Console, and your IDE. The clear winner if a meaningful chunk of your work involves EC2, Lambda, S3, IAM, or Bedrock.",
+      videoId: "booI_HvuCiQ",
+      videoTitle: "How to easily get started with Amazon Q Developer",
+      videoAuthor: "AWS Events",
+      notes: [
+        "Free with an AWS Builder ID — no AWS account required to start",
+        "Available in VS Code, JetBrains, Visual Studio, Eclipse, and the AWS CLI",
+        "Inside the AWS Console: troubleshoot networking with VPC Reachability Analyzer, pick EC2 instance types, debug IAM",
+        "Q Developer Agents can do code transformation tasks (e.g. migrate Java 8 → Java 17 across a project)",
+        "Pairs naturally with Bedrock if you're building GenAI apps on AWS"
+      ],
+      quiz: [
+        {
+          q: "What is Amazon Q Developer's main differentiator versus other AI coding assistants?",
+          options: [
+            "It only works with Python",
+            "It is deeply integrated with AWS services, the console, and AWS documentation",
+            "It is a CLI-only tool",
+            "It only generates images"
+          ],
+          answer: 1,
+          feedback: "Q's edge is AWS context — it knows your services, your IAM, your VPC, and AWS best practices natively."
+        },
+        {
+          q: "How can you sign in to use Amazon Q Developer for free in your IDE?",
+          options: [
+            "Only with a paid AWS account",
+            "With an AWS Builder ID (free, no AWS account required)",
+            "Only with a GitHub account",
+            "You cannot use it for free"
+          ],
+          answer: 1,
+          feedback: "AWS Builder ID is a free personal identity — perfect for trying Q Developer before committing to anything."
+        },
+        {
+          q: "Which of these can Amazon Q help you do inside the AWS Management Console?",
+          options: [
+            "Diagnose network issues using VPC Reachability Analyzer",
+            "Order physical hardware",
+            "Manage your personal email",
+            "Edit Photoshop files"
+          ],
+          answer: 0,
+          feedback: "Q hooks into AWS native tooling — including VPC Reachability Analyzer for network troubleshooting and EC2 instance selection."
+        }
+      ]
+    },
+    {
+      id: 4,
+      title: "Choosing the right tool",
+      titleAccent: "for the job",
+      description: "You don't have to pick one. Most working developers run two or three of these together. Here's how to match the tool to the task — and how to actually build the skill.",
+      videoId: "gh2_PhgZGsM",
+      videoTitle: "Claude Code for Beginners Tutorial — Full Course (comparison reference)",
+      videoAuthor: "Volo Builds",
+      notes: [
+        "<code>Inline completions while typing</code> → GitHub Copilot or Cursor's Tab",
+        "<code>Multi-file refactor or large agentic task</code> → Claude Code (CLI) or Cursor's Composer",
+        "<code>Anything AWS-flavoured</code> → Amazon Q Developer alongside whatever you're already using",
+        "<code>Salesforce / Apex / LWC</code> → Agentforce Vibes inside VS Code, complemented by Claude Code for non-Salesforce parts",
+        "Rule of thumb: pick a primary inline tool (Cursor or Copilot) and a primary agent (Claude Code), then add Q if you live in AWS"
+      ],
+      quiz: [
+        {
+          q: "You need to do a large refactor that spans 30 files in a project. Best fit?",
+          options: [
+            "GitHub Copilot inline completion only",
+            "Claude Code (CLI) or Cursor's Composer for multi-file changes",
+            "Amazon Q Business",
+            "A spell checker"
+          ],
+          answer: 1,
+          feedback: "Multi-file work is where the agentic tools beat the inline ones. Claude Code or Composer can plan, edit, and verify across the whole repo."
+        },
+        {
+          q: "You are primarily working with AWS services every day. Which assistant adds the most AWS-specific value?",
+          options: [
+            "Cursor",
+            "Claude Code",
+            "Amazon Q Developer",
+            "None of the above"
+          ],
+          answer: 2,
+          feedback: "Q knows AWS. If most of your context is in the console or AWS SDKs, it answers questions other assistants have to guess at."
+        },
+        {
+          q: "Where do the biggest productivity gains from AI coding assistants actually come from?",
+          options: [
+            "Watching every tutorial back-to-back without practicing",
+            "Using them daily on real work and learning each tool's strengths",
+            "Switching to a new tool every day",
+            "Avoiding them entirely"
+          ],
+          answer: 1,
+          feedback: "Skill compounds with daily use on real problems. The best devs treat these tools the way they treated git or vim — invest once, reap forever."
+        }
+      ]
+    }
+  ];
+
+  // ====================================================================
+  // STATE
+  // ====================================================================
+  const state = {
+    current: 0,
+    completed: new Set(),
+    answers: {} // lessonId -> [answerIdx, ...]
+  };
+
+  // ====================================================================
+  // RENDERERS
+  // ====================================================================
+  function renderSidebar() {
+    const list = document.getElementById('lesson-list');
+    list.innerHTML = lessons.map((lesson, i) => `
+      <li class="lesson-item ${i === state.current ? 'active' : ''} ${state.completed.has(i) ? 'completed' : ''}" data-lesson="${i}">
+        <span class="lesson-num-display">0${i + 1}</span>
+        <span class="lesson-title-display">${lesson.title} — <em>${lesson.titleAccent}</em></span>
+        <span class="lesson-status-display">${state.completed.has(i) ? '✓' : '○'}</span>
+      </li>
+    `).join('');
+
+    list.querySelectorAll('.lesson-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const idx = parseInt(item.dataset.lesson);
+        state.current = idx;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function renderProgress() {
+    const total = lessons.length;
+    const done = state.completed.size;
+    const pct = (done / total) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = `${done} / ${total} completed`;
+  }
+
+  function renderLesson() {
+    const l = lessons[state.current];
+    const userAnswers = state.answers[l.id] || [];
+    const submitted = userAnswers.length === l.quiz.length && userAnswers.every(a => a !== undefined && a !== null);
+
+    const view = document.getElementById('lesson-view');
+    view.innerHTML = `
+      <div class="lesson-header">
+        <span class="lesson-tag">Lesson ${String(state.current + 1).padStart(2, '0')} of ${String(lessons.length).padStart(2, '0')}</span>
+        <h2 class="lesson-title-main">${l.title} <em>— ${l.titleAccent}</em></h2>
+        <p class="lesson-description">${l.description}</p>
+      </div>
+
+      <section class="video-section">
+        <div class="section-label">Watch</div>
+        <a class="video-wrap" href="https://www.youtube.com/watch?v=${l.videoId}" target="_blank" rel="noopener" aria-label="Watch ${l.videoTitle} on YouTube">
+          <img
+            src="https://img.youtube.com/vi/${l.videoId}/maxresdefault.jpg"
+            onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${l.videoId}/hqdefault.jpg';"
+            alt="${l.videoTitle}">
+          <div class="play-button">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="play-label">▶ Watch on YouTube</div>
+        </a>
+        <div class="video-meta">
+          <span>"${l.videoTitle}"</span>
+          <span>· ${l.videoAuthor}</span>
+          <a href="https://www.youtube.com/watch?v=${l.videoId}" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        </div>
+      </section>
+
+      <section class="notes-section">
+        <h3>Key takeaways</h3>
+        <ul>
+          ${l.notes.map(n => `<li>${n}</li>`).join('')}
+        </ul>
+      </section>
+
+      <section class="quiz-section">
+        <div class="quiz-header">
+          <h3>Knowledge check</h3>
+          <div class="quiz-meta">${l.quiz.length} questions · Multiple choice</div>
+        </div>
+
+        <form id="quiz-form">
+          ${l.quiz.map((q, qi) => `
+            <div class="question-block" data-question="${qi}">
+              <div class="question-num">Question ${qi + 1}</div>
+              <div class="question-text">${q.q}</div>
+              <div class="options">
+                ${q.options.map((opt, oi) => `
+                  <label class="option-label" data-option="${oi}">
+                    <input type="radio" name="q${qi}" value="${oi}" ${userAnswers[qi] === oi ? 'checked' : ''}>
+                    <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
+                    <span class="option-text">${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <div class="feedback" id="fb-${qi}">${q.feedback}</div>
+            </div>
+          `).join('')}
+        </form>
+
+        <div class="quiz-actions">
+          <button class="btn" id="submit-btn">${submitted ? 'Review answers' : 'Submit quiz'}</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+          <span class="score-display" id="score-display" style="display: ${submitted ? 'inline' : 'none'};">Your score:<span class="score-value" id="score-value"></span></span>
+        </div>
+
+        <div class="completion-card" id="completion-card">
+          <h4>Lesson complete</h4>
+          <p>Nice work. Move on to the next lesson — or take a break and come back tomorrow.</p>
+        </div>
+      </section>
+
+      <nav class="lesson-footer-nav">
+        ${state.current > 0 ? `
+          <button class="nav-btn prev" id="prev-btn">
+            <span class="nav-btn-label">← Previous</span>
+            <span class="nav-btn-title">${lessons[state.current - 1].title}</span>
+          </button>
+        ` : `<div></div>`}
+
+        ${state.current < lessons.length - 1 ? `
+          <button class="nav-btn next" id="next-btn">
+            <span class="nav-btn-label">Next →</span>
+            <span class="nav-btn-title">${lessons[state.current + 1].title}</span>
+          </button>
+        ` : `
+          <button class="nav-btn next" id="finish-btn" style="border-color: var(--accent); color: var(--accent);">
+            <span class="nav-btn-label">★ Final lesson</span>
+            <span class="nav-btn-title">Back to start</span>
+          </button>
+        `}
+      </nav>
+    `;
+
+    wireUpQuiz(l, submitted);
+    wireUpNav();
+
+    if (submitted) {
+      showQuizResults(l);
+    }
+  }
+
+  function wireUpQuiz(lesson, alreadySubmitted) {
+    const form = document.getElementById('quiz-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Live update of selected answer in state
+    form.addEventListener('change', (e) => {
+      if (e.target.type === 'radio') {
+        const qIdx = parseInt(e.target.name.replace('q', ''));
+        const val = parseInt(e.target.value);
+        if (!state.answers[lesson.id]) state.answers[lesson.id] = [];
+        state.answers[lesson.id][qIdx] = val;
+      }
+    });
+
+    submitBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const answers = state.answers[lesson.id] || [];
+      if (answers.filter(a => a !== undefined && a !== null).length < lesson.quiz.length) {
+        submitBtn.textContent = 'Please answer all questions';
+        setTimeout(() => { submitBtn.textContent = 'Submit quiz'; }, 1800);
+        return;
+      }
+      showQuizResults(lesson);
+      // Mark lesson complete if score >= 2/3
+      const correct = answers.filter((a, i) => a === lesson.quiz[i].answer).length;
+      if (correct / lesson.quiz.length >= 0.66) {
+        state.completed.add(state.current);
+      }
+      renderSidebar();
+      renderProgress();
+
+      const card = document.getElementById('completion-card');
+      if (correct === lesson.quiz.length) {
+        card.classList.add('show');
+      }
+    });
+
+    resetBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      delete state.answers[lesson.id];
+      state.completed.delete(state.current);
+      renderAll();
+    });
+  }
+
+  function showQuizResults(lesson) {
+    const answers = state.answers[lesson.id] || [];
+    let correctCount = 0;
+
+    lesson.quiz.forEach((q, qi) => {
+      const block = document.querySelector(`.question-block[data-question="${qi}"]`);
+      const userAns = answers[qi];
+      const isCorrect = userAns === q.answer;
+      if (isCorrect) correctCount++;
+
+      // Mark options
+      block.querySelectorAll('.option-label').forEach((label, oi) => {
+        label.classList.remove('correct', 'incorrect');
+        if (oi === q.answer) label.classList.add('correct');
+        else if (oi === userAns) label.classList.add('incorrect');
+        // Lock the inputs
+        label.querySelector('input').disabled = true;
+      });
+
+      // Show feedback
+      const fb = document.getElementById(`fb-${qi}`);
+      fb.classList.add('show');
+      fb.classList.add(isCorrect ? 'correct' : 'incorrect');
+    });
+
+    const display = document.getElementById('score-display');
+    const value = document.getElementById('score-value');
+    display.style.display = 'inline';
+    value.textContent = `${correctCount} / ${lesson.quiz.length}`;
+
+    document.getElementById('submit-btn').textContent = 'Submitted';
+    document.getElementById('submit-btn').disabled = true;
+  }
+
+  function wireUpNav() {
+    const prev = document.getElementById('prev-btn');
+    const next = document.getElementById('next-btn');
+    const finish = document.getElementById('finish-btn');
+
+    if (prev) prev.addEventListener('click', () => {
+      state.current = Math.max(0, state.current - 1);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    if (next) next.addEventListener('click', () => {
+      state.current = Math.min(lessons.length - 1, state.current + 1);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    if (finish) finish.addEventListener('click', () => {
+      state.current = 0;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function renderAll() {
+    renderSidebar();
+    renderProgress();
+    renderLesson();
+  }
+
+  // INIT
+  document.getElementById('lesson-count-display').textContent = `${lessons.length} Lessons`;
+  renderAll();
+</script>
+</body>
+</html>
