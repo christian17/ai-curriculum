@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce + AI — A Practical Course for Developers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #f3ece0;
+    --paper-soft:   #ebe3d3;
+    --paper-warm:   #e8dfcc;
+    --ink:          #1b1612;
+    --ink-soft:     #4a4239;
+    --ink-faint:    #8a7f6f;
+    --rule:         #cdc2ad;
+    --accent:       #b8451f;
+    --accent-deep:  #8a3214;
+    --gold:         #a37c2c;
+    --success:      #4a6b3a;
+    --error:        #a13a2a;
+    --display:      'Instrument Serif', Georgia, serif;
+    --body:         'Newsreader', Georgia, serif;
+    --mono:         'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(at 12% 8%, rgba(184, 69, 31, 0.05) 0%, transparent 40%),
+      radial-gradient(at 88% 92%, rgba(163, 124, 44, 0.06) 0%, transparent 45%);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.15 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: multiply;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 60px 48px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ============ HEADER ============ */
+  header.course-header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 36px;
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .breadcrumb {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .breadcrumb .dot {
+    width: 4px; height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  h1.course-title {
+    font-family: var(--display);
+    font-size: clamp(48px, 7vw, 92px);
+    line-height: 0.95;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  h1.course-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .course-subtitle {
+    font-family: var(--body);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink-soft);
+    max-width: 640px;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .progress-bar {
+    flex: 1;
+    max-width: 320px;
+    height: 4px;
+    background: var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============ LAYOUT ============ */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .container { padding: 40px 24px; }
+    .layout { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* ============ SIDEBAR ============ */
+  aside.lessons-nav {
+    position: sticky;
+    top: 32px;
+  }
+
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 16px;
+  }
+
+  ol.lesson-list {
+    list-style: none;
+  }
+
+  .lesson-item {
+    display: grid;
+    grid-template-columns: 32px 1fr 16px;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--ink-soft);
+  }
+
+  .lesson-item:hover {
+    color: var(--ink);
+    transform: translateX(2px);
+  }
+
+  .lesson-item.active {
+    color: var(--ink);
+  }
+
+  .lesson-item.active .lesson-num-display {
+    color: var(--accent);
+  }
+
+  .lesson-num-display {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding-top: 2px;
+  }
+
+  .lesson-title-display {
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  .lesson-status-display {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink-faint);
+    text-align: right;
+    padding-top: 1px;
+  }
+
+  .lesson-item.completed .lesson-status-display {
+    color: var(--success);
+  }
+
+  .lesson-item.completed .lesson-num-display::before {
+    content: '✓ ';
+    color: var(--success);
+  }
+
+  /* ============ MAIN VIEW ============ */
+  main.lesson-view {
+    min-width: 0;
+  }
+
+  .lesson-header {
+    margin-bottom: 36px;
+  }
+
+  .lesson-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 6px 0;
+    border-top: 2px solid var(--accent);
+    margin-bottom: 18px;
+  }
+
+  h2.lesson-title-main {
+    font-family: var(--display);
+    font-size: clamp(36px, 4.5vw, 56px);
+    line-height: 1.05;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  h2.lesson-title-main em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .lesson-description {
+    font-size: 19px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 720px;
+  }
+
+  /* ============ VIDEO ============ */
+  .video-section {
+    margin: 40px 0;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .video-wrap {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    background: var(--ink);
+    overflow: hidden;
+    box-shadow: 0 24px 48px -16px rgba(27, 22, 18, 0.25);
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+  }
+
+  .video-wrap:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 32px 56px -16px rgba(27, 22, 18, 0.35);
+  }
+
+  .video-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 0.25s ease;
+  }
+
+  .video-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+      rgba(27, 22, 18, 0.15) 0%,
+      rgba(27, 22, 18, 0.35) 100%);
+    transition: background 0.25s ease;
+  }
+
+  .video-wrap:hover::after {
+    background: linear-gradient(135deg,
+      rgba(184, 69, 31, 0.25) 0%,
+      rgba(27, 22, 18, 0.55) 100%);
+  }
+
+  .play-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 84px;
+    height: 84px;
+    background: var(--paper);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .video-wrap:hover .play-button {
+    background: var(--accent);
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  .play-button svg {
+    width: 32px;
+    height: 32px;
+    fill: var(--accent);
+    margin-left: 4px;
+    transition: fill 0.25s ease;
+  }
+
+  .video-wrap:hover .play-button svg {
+    fill: var(--paper);
+  }
+
+  .play-label {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--paper);
+    padding: 8px 14px;
+    background: rgba(27, 22, 18, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .video-meta {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .video-meta a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .video-meta a:hover { color: var(--accent-deep); }
+
+  /* ============ NOTES ============ */
+  .notes-section {
+    margin: 48px 0;
+    padding: 32px;
+    background: var(--paper-soft);
+    border-left: 3px solid var(--accent);
+  }
+
+  .notes-section h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 400;
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  .notes-section ul {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .notes-section li {
+    padding: 8px 0 8px 28px;
+    position: relative;
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+
+  .notes-section li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  .notes-section code {
+    font-family: var(--mono);
+    background: rgba(184, 69, 31, 0.1);
+    padding: 1px 6px;
+    font-size: 14px;
+    color: var(--accent-deep);
+  }
+
+  /* ============ QUIZ ============ */
+  .quiz-section {
+    margin: 56px 0;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .quiz-header {
+    margin-bottom: 32px;
+  }
+
+  .quiz-header h3 {
+    font-family: var(--display);
+    font-size: 40px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .quiz-header .quiz-meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .question-block {
+    margin-bottom: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .question-block:last-of-type {
+    border-bottom: none;
+  }
+
+  .question-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .question-text {
+    font-family: var(--display);
+    font-size: 24px;
+    line-height: 1.35;
+    margin-bottom: 20px;
+    color: var(--ink);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--paper-soft);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 17px;
+    color: var(--ink-soft);
+  }
+
+  .option-label:hover {
+    background: var(--paper-warm);
+    color: var(--ink);
+  }
+
+  .option-label input[type="radio"] {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 50%;
+    margin-top: 3px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.15s;
+  }
+
+  .option-label input[type="radio"]:checked {
+    border-color: var(--accent);
+  }
+
+  .option-label input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .option-label input[type="radio"]:checked ~ .option-text {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .option-letter {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Result states */
+  .option-label.correct {
+    background: rgba(74, 107, 58, 0.12);
+    border-color: var(--success);
+  }
+
+  .option-label.incorrect {
+    background: rgba(161, 58, 42, 0.1);
+    border-color: var(--error);
+  }
+
+  .option-label.correct .option-letter,
+  .option-label.correct .option-text { color: var(--success); }
+  .option-label.incorrect .option-letter,
+  .option-label.incorrect .option-text { color: var(--error); }
+
+  .feedback {
+    margin-top: 14px;
+    padding: 14px 18px;
+    font-size: 15px;
+    border-left: 2px solid;
+    background: var(--paper);
+    font-style: italic;
+    color: var(--ink-soft);
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { border-color: var(--success); }
+  .feedback.incorrect { border-color: var(--error); }
+
+  /* Quiz actions */
+  .quiz-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  button.btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  button.btn:hover {
+    background: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  button.btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+
+  button.btn.secondary:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  button.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .score-display {
+    font-family: var(--display);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .score-display .score-value {
+    font-family: var(--mono);
+    font-style: normal;
+    color: var(--accent);
+    font-size: 18px;
+    margin-left: 8px;
+  }
+
+  /* ============ LESSON FOOTER NAV ============ */
+  .lesson-footer-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .nav-btn {
+    flex: 1;
+    max-width: 280px;
+    padding: 20px 24px;
+    background: transparent;
+    border: 1px solid var(--rule);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .nav-btn:hover {
+    background: var(--paper-soft);
+    border-color: var(--ink);
+  }
+
+  .nav-btn.next { text-align: right; margin-left: auto; }
+
+  .nav-btn-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .nav-btn-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-style: italic;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* ============ COMPLETION CARD ============ */
+  .completion-card {
+    display: none;
+    margin: 40px 0;
+    padding: 40px;
+    background: linear-gradient(135deg, var(--paper-warm) 0%, var(--paper-soft) 100%);
+    border: 1px solid var(--accent);
+    text-align: center;
+  }
+
+  .completion-card.show { display: block; }
+
+  .completion-card h4 {
+    font-family: var(--display);
+    font-size: 36px;
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .completion-card p {
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="course-header">
+      <div class="breadcrumb">
+        <span>Course</span>
+        <span class="dot"></span>
+        <span>02 / Salesforce</span>
+        <span class="dot"></span>
+        <span id="lesson-count-display">5 Lessons</span>
+      </div>
+      <h1 class="course-title">Salesforce <em>+ AI</em></h1>
+      <p class="course-subtitle">Become an Agentforce-ready Salesforce developer — from Einstein and Prompt Builder to building production AI agents that ship.</p>
+      <div class="progress-row">
+        <span>Progress</span>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span id="progress-text">0 / 5 completed</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="lessons-nav">
+        <div class="nav-label">Lessons</div>
+        <ol class="lesson-list" id="lesson-list"></ol>
+      </aside>
+
+      <main class="lesson-view" id="lesson-view">
+        <!-- populated by JS -->
+      </main>
+    </div>
+  </div>
+
+<script>
+  // ====================================================================
+  // COURSE DATA
+  // ====================================================================
+    const lessons = [
+      {
+          "id": 0,
+          "title": "Einstein & Prompt Builder",
+          "titleAccent": "the foundations",
+          "description": "Salesforce's generative AI layer sits on Einstein and Prompt Builder. Before you can build an agent, you need to understand how Salesforce thinks about prompts, grounding, and the Einstein Trust Layer.",
+          "videoId": "jKvGz6u7Few",
+          "videoTitle": "What is Prompt Builder?",
+          "videoAuthor": "Salesforce",
+          "notes": [
+              "Prompt Builder lets you create reusable prompt templates that pull live CRM data via merge fields, flows, and Apex",
+              "Use Field Generation templates to auto-populate record fields (summaries, descriptions, next-best-actions)",
+              "The <code>Einstein Trust Layer</code> handles PII masking, audit logging, and zero data retention \u2014 non-negotiable for enterprise",
+              "Templates can be invoked from a record page, a Flow, or programmatically through Connect REST API",
+              "Start in a free Developer Edition org with Einstein Generative AI enabled \u2014 no production org needed"
+          ],
+          "quiz": [
+              {
+                  "q": "What does Prompt Builder primarily let you create?",
+                  "options": [
+                      "Salesforce reports and dashboards",
+                      "Reusable prompt templates that incorporate live CRM data",
+                      "Apex triggers",
+                      "Lightning web components"
+                  ],
+                  "answer": 1,
+                  "feedback": "Prompt Builder is all about reusable prompt templates that merge in CRM data \u2014 the building block for any Salesforce GenAI feature."
+              },
+              {
+                  "q": "What is the Einstein Trust Layer responsible for?",
+                  "options": [
+                      "Generating reports",
+                      "PII masking, audit logging, and zero data retention for generative AI",
+                      "Sending marketing emails",
+                      "Compiling Apex code"
+                  ],
+                  "answer": 1,
+                  "feedback": "The Trust Layer is what makes Salesforce GenAI enterprise-safe \u2014 it sits between your prompts and the LLM provider."
+              },
+              {
+                  "q": "Where can you safely experiment with Prompt Builder for free?",
+                  "options": [
+                      "Only in a paid Enterprise org",
+                      "In a free Developer Edition org with Einstein Generative AI enabled",
+                      "Only with a Dreamforce ticket",
+                      "Only via the AppExchange"
+                  ],
+                  "answer": 1,
+                  "feedback": "Salesforce's free Developer Edition orgs include Einstein Generative AI access \u2014 the standard sandbox for AI experimentation."
+              }
+          ]
+      },
+      {
+          "id": 1,
+          "title": "Build your first agent",
+          "titleAccent": "with Agentforce",
+          "description": "Agentforce is Salesforce's autonomous agent platform. You'll spin up an agent, give it instructions, connect it to data, and watch it handle real customer scenarios.",
+          "videoId": "kVqkr03aHU4",
+          "videoTitle": "Quick Start: Build Your First Agent with Agentforce",
+          "videoAuthor": "Salesforce",
+          "notes": [
+              "Agentforce agents are built in Agent Builder (no code) \u2014 describe the agent's job in natural language",
+              "Every agent has four parts: <code>topics</code> (what it knows about), <code>actions</code> (what it can do), <code>instructions</code> (how it behaves), <code>guardrails</code> (what it must not do)",
+              "Out-of-the-box templates exist for Service, Sales, and Marketing \u2014 start there and customize",
+              "Test conversations live in the Agent Builder preview before activating",
+              "Activate via a connected channel: web chat, Slack, email, or external app through the Agent API"
+          ],
+          "quiz": [
+              {
+                  "q": "How do you primarily configure an Agentforce agent's behavior?",
+                  "options": [
+                      "By writing thousands of lines of Apex",
+                      "Through natural language instructions and configuration in Agent Builder",
+                      "By editing XML files directly",
+                      "By training a custom ML model from scratch"
+                  ],
+                  "answer": 1,
+                  "feedback": "Agentforce is intentionally low-code \u2014 natural language instructions, declarative actions, and guardrails. Code is optional for advanced cases."
+              },
+              {
+                  "q": "Which of these is NOT one of the core components of an Agentforce agent?",
+                  "options": [
+                      "Topics",
+                      "Actions",
+                      "Guardrails",
+                      "Triggers"
+                  ],
+                  "answer": 3,
+                  "feedback": "The four building blocks are topics, actions, instructions, and guardrails. Triggers are an Apex concept \u2014 Agentforce uses topics for routing instead."
+              },
+              {
+                  "q": "What's a fast way to start building an agent for a common use case?",
+                  "options": [
+                      "Write everything from scratch",
+                      "Use an out-of-the-box template for Service, Sales, or Marketing",
+                      "Buy a third-party package",
+                      "Hire a consultant"
+                  ],
+                  "answer": 1,
+                  "feedback": "Salesforce ships templates that cover the most common agent jobs \u2014 start there and customize, instead of designing from zero."
+              }
+          ]
+      },
+      {
+          "id": 2,
+          "title": "Agent architecture",
+          "titleAccent": "subagents, actions & the reasoning engine",
+          "description": "Once you've built a simple agent, the real skill is composing complex ones \u2014 multiple subagents, custom actions calling Flows and Apex, and a reasoning engine that orchestrates them.",
+          "videoId": "6MO8XWV0arE",
+          "videoTitle": "Build Your First Agentforce Agent with Agent Script | Full Walkthrough",
+          "videoAuthor": "Salesforce Developer Livestream",
+          "notes": [
+              "Subagents are specialized 'departments' inside a larger agent \u2014 each has its own scope, instructions, and actions",
+              "The Reasoning Engine classifies incoming requests and routes them to the right subagent",
+              "Actions can be built from Flows, Apex methods, MuleSoft APIs, or Prompt Templates \u2014 your existing Salesforce assets become AI-callable",
+              "Use <code>guardrails</code> to enforce read-only mode, require approvals for revenue-impacting changes, and apply compliance rules",
+              "Agentforce Script is the new declarative language for defining agent behavior \u2014 readable, portable, version-controllable"
+          ],
+          "quiz": [
+              {
+                  "q": "What is the role of the Reasoning Engine in Agentforce?",
+                  "options": [
+                      "It compiles Apex code",
+                      "It classifies customer requests and routes them to the right subagent",
+                      "It generates reports",
+                      "It stores data"
+                  ],
+                  "answer": 1,
+                  "feedback": "The Reasoning Engine is the dispatcher \u2014 it reads the user's intent and picks the subagent best equipped to handle it."
+              },
+              {
+                  "q": "Which of these can become an Agentforce action?",
+                  "options": [
+                      "A Flow",
+                      "An Apex method",
+                      "A MuleSoft API",
+                      "All of the above"
+                  ],
+                  "answer": 3,
+                  "feedback": "Anything Salesforce can already automate can be wrapped as an Agentforce action \u2014 Flows, Apex, MuleSoft, prompts. Your existing investments aren't wasted."
+              },
+              {
+                  "q": "What's the safest way to deploy an agent that touches revenue-impacting records?",
+                  "options": [
+                      "Give it full access on day one",
+                      "Apply guardrails \u2014 require approvals, run read-only during validation, log every action",
+                      "Skip testing to move fast",
+                      "Disable the Einstein Trust Layer"
+                  ],
+                  "answer": 1,
+                  "feedback": "Guardrails exist precisely for this. Production agents earn their access \u2014 they start cautious and expand as you trust them."
+              }
+          ]
+      },
+      {
+          "id": 3,
+          "title": "AI for Salesforce developers",
+          "titleAccent": "Apex, Flows & dev workflow",
+          "description": "If you write Apex, build Flows, or ship LWCs \u2014 this is where AI meets your day job. Invoke prompts from code, build custom actions, and use AI to accelerate your own development.",
+          "videoId": "ExlAQ7uFcDA",
+          "videoTitle": "How to Build Your First AI Agent in Salesforce | Service Agent",
+          "videoAuthor": "Shrey Sharma",
+          "notes": [
+              "Invoke Prompt Templates programmatically from Apex using the <code>ConnectApi.EinsteinLLM</code> classes",
+              "Pass dynamic context (records, related lists, derived data) into prompts via Apex merge fields",
+              "Use <code>Agentforce Vibes</code> \u2014 the VS Code extension that uses generative AI to help you write, deploy, and manage Salesforce code faster",
+              "Build custom Agentforce actions in Apex when out-of-the-box doesn't cut it \u2014 full developer control",
+              "Test prompt templates with real org data using the Prompt Builder preview before going live"
+          ],
+          "quiz": [
+              {
+                  "q": "How do you invoke a Prompt Template from Apex code?",
+                  "options": [
+                      "It cannot be done \u2014 prompts are admin-only",
+                      "Using the <code>ConnectApi.EinsteinLLM</code> classes",
+                      "By copy-pasting the prompt into a String variable",
+                      "Only via REST API from outside Salesforce"
+                  ],
+                  "answer": 1,
+                  "feedback": "ConnectApi exposes Einstein and Prompt Builder to Apex \u2014 full programmatic control of generative AI from your code."
+              },
+              {
+                  "q": "What is Agentforce Vibes?",
+                  "options": [
+                      "A music-streaming integration",
+                      "A VS Code extension that uses generative AI to help you write and deploy Salesforce code",
+                      "A new Apex compiler",
+                      "A theme for Salesforce Lightning"
+                  ],
+                  "answer": 1,
+                  "feedback": "Vibes is Salesforce's AI dev companion in VS Code \u2014 think GitHub Copilot, but tuned for Apex, LWC, and Salesforce metadata."
+              },
+              {
+                  "q": "When does it make sense to build a custom Agentforce action in Apex?",
+                  "options": [
+                      "Always \u2014 never use declarative actions",
+                      "When out-of-the-box and Flow-based actions don't cover your specific business logic",
+                      "Never \u2014 Apex is deprecated",
+                      "Only for read operations"
+                  ],
+                  "answer": 1,
+                  "feedback": "Reach for code when the declarative tools can't express what you need. Otherwise, stay declarative \u2014 easier to maintain and govern."
+              }
+          ]
+      },
+      {
+          "id": 4,
+          "title": "Your certification path",
+          "titleAccent": "AI Associate & Agentforce Specialist",
+          "description": "Salesforce now has two AI certifications worth getting. The AI Associate proves foundational knowledge; the Agentforce Specialist proves you can actually ship. Here's how to plan your path.",
+          "videoId": "lO_iMOn4tJA",
+          "videoTitle": "How to Register for FREE Salesforce AI Associate & Specialist Certification",
+          "videoAuthor": "Salesforce Tutorial",
+          "notes": [
+              "<code>AI Associate</code> (40 questions, 70 min, 65% pass) \u2014 foundational AI concepts + ethics + Salesforce AI capabilities. No prereqs.",
+              "<code>Agentforce Specialist</code> (60 questions, 105 min) \u2014 practical building, reasoning engine, actions, guardrails. For admins, devs, and architects.",
+              "Both have been offered free during promotional windows \u2014 check Trailhead for current vouchers",
+              "Free study material: Trailhead AI Associate trail + Build an AI Agent with Agentforce trail",
+              "Practical path: get hands dirty in a Dev Edition org BEFORE the exam \u2014 knowledge sticks when you've built things"
+          ],
+          "quiz": [
+              {
+                  "q": "Which Salesforce AI certification is the foundational, no-prereq starting point?",
+                  "options": [
+                      "Agentforce Specialist",
+                      "Salesforce AI Associate",
+                      "Salesforce Administrator",
+                      "Platform Developer II"
+                  ],
+                  "answer": 1,
+                  "feedback": "AI Associate is the entry point \u2014 designed for anyone, no Salesforce experience required, focused on AI fundamentals."
+              },
+              {
+                  "q": "What's the most effective way to study for the Agentforce Specialist exam?",
+                  "options": [
+                      "Watch videos passively",
+                      "Combine Trailhead modules with hands-on building in a Dev Edition org",
+                      "Memorize the exam guide",
+                      "Skip studying and take the exam cold"
+                  ],
+                  "answer": 1,
+                  "feedback": "Salesforce certifications reward practical knowledge. Build a couple of agents end-to-end and the exam questions will feel familiar."
+              },
+              {
+                  "q": "Can you take the Salesforce AI Associate exam for free?",
+                  "options": [
+                      "Never \u2014 it always costs $200+",
+                      "Sometimes, during Salesforce promotional windows with vouchers from Trailhead",
+                      "Only if you work at Salesforce",
+                      "Only with a Dreamforce ticket"
+                  ],
+                  "answer": 1,
+                  "feedback": "Salesforce regularly runs free certification campaigns. Check Trailhead Quests and the Salesforce community for current vouchers."
+              }
+          ]
+      }
+  ];
+
+  // ====================================================================
+  // STATE
+  // ====================================================================
+  const state = {
+    current: 0,
+    completed: new Set(),
+    answers: {} // lessonId -> [answerIdx, ...]
+  };
+
+  // ====================================================================
+  // RENDERERS
+  // ====================================================================
+  function renderSidebar() {
+    const list = document.getElementById('lesson-list');
+    list.innerHTML = lessons.map((lesson, i) => `
+      <li class="lesson-item ${i === state.current ? 'active' : ''} ${state.completed.has(i) ? 'completed' : ''}" data-lesson="${i}">
+        <span class="lesson-num-display">0${i + 1}</span>
+        <span class="lesson-title-display">${lesson.title} — <em>${lesson.titleAccent}</em></span>
+        <span class="lesson-status-display">${state.completed.has(i) ? '✓' : '○'}</span>
+      </li>
+    `).join('');
+
+    list.querySelectorAll('.lesson-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const idx = parseInt(item.dataset.lesson);
+        state.current = idx;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function renderProgress() {
+    const total = lessons.length;
+    const done = state.completed.size;
+    const pct = (done / total) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = `${done} / ${total} completed`;
+  }
+
+  function renderLesson() {
+    const l = lessons[state.current];
+    const userAnswers = state.answers[l.id] || [];
+    const submitted = userAnswers.length === l.quiz.length && userAnswers.every(a => a !== undefined && a !== null);
+
+    const view = document.getElementById('lesson-view');
+    view.innerHTML = `
+      <div class="lesson-header">
+        <span class="lesson-tag">Lesson ${String(state.current + 1).padStart(2, '0')} of ${String(lessons.length).padStart(2, '0')}</span>
+        <h2 class="lesson-title-main">${l.title} <em>— ${l.titleAccent}</em></h2>
+        <p class="lesson-description">${l.description}</p>
+      </div>
+
+      <section class="video-section">
+        <div class="section-label">Watch</div>
+        <a class="video-wrap" href="https://www.youtube.com/watch?v=${l.videoId}" target="_blank" rel="noopener" aria-label="Watch ${l.videoTitle} on YouTube">
+          <img
+            src="https://img.youtube.com/vi/${l.videoId}/maxresdefault.jpg"
+            onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${l.videoId}/hqdefault.jpg';"
+            alt="${l.videoTitle}">
+          <div class="play-button">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="play-label">▶ Watch on YouTube</div>
+        </a>
+        <div class="video-meta">
+          <span>"${l.videoTitle}"</span>
+          <span>· ${l.videoAuthor}</span>
+          <a href="https://www.youtube.com/watch?v=${l.videoId}" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        </div>
+      </section>
+
+      <section class="notes-section">
+        <h3>Key takeaways</h3>
+        <ul>
+          ${l.notes.map(n => `<li>${n}</li>`).join('')}
+        </ul>
+      </section>
+
+      <section class="quiz-section">
+        <div class="quiz-header">
+          <h3>Knowledge check</h3>
+          <div class="quiz-meta">${l.quiz.length} questions · Multiple choice</div>
+        </div>
+
+        <form id="quiz-form">
+          ${l.quiz.map((q, qi) => `
+            <div class="question-block" data-question="${qi}">
+              <div class="question-num">Question ${qi + 1}</div>
+              <div class="question-text">${q.q}</div>
+              <div class="options">
+                ${q.options.map((opt, oi) => `
+                  <label class="option-label" data-option="${oi}">
+                    <input type="radio" name="q${qi}" value="${oi}" ${userAnswers[qi] === oi ? 'checked' : ''}>
+                    <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
+                    <span class="option-text">${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <div class="feedback" id="fb-${qi}">${q.feedback}</div>
+            </div>
+          `).join('')}
+        </form>
+
+        <div class="quiz-actions">
+          <button class="btn" id="submit-btn">${submitted ? 'Review answers' : 'Submit quiz'}</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+          <span class="score-display" id="score-display" style="display: ${submitted ? 'inline' : 'none'};">Your score:<span class="score-value" id="score-value"></span></span>
+        </div>
+
+        <div class="completion-card" id="completion-card">
+          <h4>Lesson complete</h4>
+          <p>Nice work. Move on to the next lesson — or take a break and come back tomorrow.</p>
+        </div>
+      </section>
+
+      <nav class="lesson-footer-nav">
+        ${state.current > 0 ? `
+          <button class="nav-btn prev" id="prev-btn">
+            <span class="nav-btn-label">← Previous</span>
+            <span class="nav-btn-title">${lessons[state.current - 1].title}</span>
+          </button>
+        ` : `<div></div>`}
+
+        ${state.current < lessons.length - 1 ? `
+          <button class="nav-btn next" id="next-btn">
+            <span class="nav-btn-label">Next →</span>
+            <span class="nav-btn-title">${lessons[state.current + 1].title}</span>
+          </button>
+        ` : `
+          <button class="nav-btn next" id="finish-btn" style="border-color: var(--accent); color: var(--accent);">
+            <span class="nav-btn-label">★ Final lesson</span>
+            <span class="nav-btn-title">Back to start</span>
+          </button>
+        `}
+      </nav>
+    `;
+
+    wireUpQuiz(l, submitted);
+    wireUpNav();
+
+    if (submitted) {
+      showQuizResults(l);
+    }
+  }
+
+  function wireUpQuiz(lesson, alreadySubmitted) {
+    const form = document.getElementById('quiz-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Live update of selected answer in state
+    form.addEventListener('change', (e) => {
+      if (e.target.type === 'radio') {
+        const qIdx = parseInt(e.target.name.replace('q', ''));
+        const val = parseInt(e.target.value);
+        if (!state.answers[lesson.id]) state.answers[lesson.id] = [];
+        state.answers[lesson.id][qIdx] = val;
+      }
+    });
+
+    submitBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const answers = state.answers[lesson.id] || [];
+      if (answers.filter(a => a !== undefined && a !== null).length < lesson.quiz.length) {
+        submitBtn.textContent = 'Please answer all questions';
+        setTimeout(() => { submitBtn.textContent = 'Submit quiz'; }, 1800);
+        return;
+      }
+      showQuizResults(lesson);
+      // Mark lesson complete if score >= 2/3
+      const correct = answers.filter((a, i) => a === lesson.quiz[i].answer).length;
+      if (correct / lesson.quiz.length >= 0.66) {
+        state.completed.add(state.current);
+      }
+      renderSidebar();
+      renderProgress();
+
+      const card = document.getElementById('completion-card');
+      if (correct === lesson.quiz.length) {
+        card.classList.add('show');
+      }
+    });
+
+    resetBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      delete state.answers[lesson.id];
+      state.completed.delete(state.current);
+      renderAll();
+    });
+  }
+
+  function showQuizResults(lesson) {
+    const answers = state.answers[lesson.id] || [];
+    let correctCount = 0;
+
+    lesson.quiz.forEach((q, qi) => {
+      const block = document.querySelector(`.question-block[data-question="${qi}"]`);
+      const userAns = answers[qi];
+      const isCorrect = userAns === q.answer;
+      if (isCorrect) correctCount++;
+
+      // Mark options
+      block.querySelectorAll('.option-label').forEach((label, oi) => {
+        label.classList.remove('correct', 'incorrect');
+        if (oi === q.answer) label.classList.add('correct');
+        else if (oi === userAns) label.classList.add('incorrect');
+        // Lock the inputs
+        label.querySelector('input').disabled = true;
+      });
+
+      // Show feedback
+      const fb = document.getElementById(`fb-${qi}`);
+      fb.classList.add('show');
+      fb.classList.add(isCorrect ? 'correct' : 'incorrect');
+    });
+
+    const display = document.getElementById('score-display');
+    const value = document.getElementById('score-value');
+    display.style.display = 'inline';
+    value.textContent = `${correctCount} / ${lesson.quiz.length}`;
+
+    document.getElementById('submit-btn').textContent = 'Submitted';
+    document.getElementById('submit-btn').disabled = true;
+  }
+
+  function wireUpNav() {
+    const prev = document.getElementById('prev-btn');
+    const next = document.getElementById('next-btn');
+    const finish = document.getElementById('finish-btn');
+
+    if (prev) prev.addEventListener('click', () => {
+      state.current = Math.max(0, state.current - 1);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    if (next) next.addEventListener('click', () => {
+      state.current = Math.min(lessons.length - 1, state.current + 1);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    if (finish) finish.addEventListener('click', () => {
+      state.current = 0;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function renderAll() {
+    renderSidebar();
+    renderProgress();
+    renderLesson();
+  }
+
+  // INIT
+  document.getElementById('lesson-count-display').textContent = `${lessons.length} Lessons`;
+  renderAll();
+</script>
+</body>
+</html>

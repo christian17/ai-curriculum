@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Apps + LLMs — A Practical Course for Developers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #f3ece0;
+    --paper-soft:   #ebe3d3;
+    --paper-warm:   #e8dfcc;
+    --ink:          #1b1612;
+    --ink-soft:     #4a4239;
+    --ink-faint:    #8a7f6f;
+    --rule:         #cdc2ad;
+    --accent:       #b8451f;
+    --accent-deep:  #8a3214;
+    --gold:         #a37c2c;
+    --success:      #4a6b3a;
+    --error:        #a13a2a;
+    --display:      'Instrument Serif', Georgia, serif;
+    --body:         'Newsreader', Georgia, serif;
+    --mono:         'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(at 12% 8%, rgba(184, 69, 31, 0.05) 0%, transparent 40%),
+      radial-gradient(at 88% 92%, rgba(163, 124, 44, 0.06) 0%, transparent 45%);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.15 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: multiply;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 60px 48px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ============ HEADER ============ */
+  header.course-header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 36px;
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .breadcrumb {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .breadcrumb .dot {
+    width: 4px; height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  h1.course-title {
+    font-family: var(--display);
+    font-size: clamp(48px, 7vw, 92px);
+    line-height: 0.95;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  h1.course-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .course-subtitle {
+    font-family: var(--body);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink-soft);
+    max-width: 640px;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .progress-bar {
+    flex: 1;
+    max-width: 320px;
+    height: 4px;
+    background: var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ============ LAYOUT ============ */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .container { padding: 40px 24px; }
+    .layout { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  /* ============ SIDEBAR ============ */
+  aside.lessons-nav {
+    position: sticky;
+    top: 32px;
+  }
+
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 16px;
+  }
+
+  ol.lesson-list {
+    list-style: none;
+  }
+
+  .lesson-item {
+    display: grid;
+    grid-template-columns: 32px 1fr 16px;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--ink-soft);
+  }
+
+  .lesson-item:hover {
+    color: var(--ink);
+    transform: translateX(2px);
+  }
+
+  .lesson-item.active {
+    color: var(--ink);
+  }
+
+  .lesson-item.active .lesson-num-display {
+    color: var(--accent);
+  }
+
+  .lesson-num-display {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding-top: 2px;
+  }
+
+  .lesson-title-display {
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  .lesson-status-display {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink-faint);
+    text-align: right;
+    padding-top: 1px;
+  }
+
+  .lesson-item.completed .lesson-status-display {
+    color: var(--success);
+  }
+
+  .lesson-item.completed .lesson-num-display::before {
+    content: '✓ ';
+    color: var(--success);
+  }
+
+  /* ============ MAIN VIEW ============ */
+  main.lesson-view {
+    min-width: 0;
+  }
+
+  .lesson-header {
+    margin-bottom: 36px;
+  }
+
+  .lesson-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 6px 0;
+    border-top: 2px solid var(--accent);
+    margin-bottom: 18px;
+  }
+
+  h2.lesson-title-main {
+    font-family: var(--display);
+    font-size: clamp(36px, 4.5vw, 56px);
+    line-height: 1.05;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  h2.lesson-title-main em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .lesson-description {
+    font-size: 19px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 720px;
+  }
+
+  /* ============ VIDEO ============ */
+  .video-section {
+    margin: 40px 0;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .video-wrap {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    background: var(--ink);
+    overflow: hidden;
+    box-shadow: 0 24px 48px -16px rgba(27, 22, 18, 0.25);
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+  }
+
+  .video-wrap:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 32px 56px -16px rgba(27, 22, 18, 0.35);
+  }
+
+  .video-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 0.25s ease;
+  }
+
+  .video-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+      rgba(27, 22, 18, 0.15) 0%,
+      rgba(27, 22, 18, 0.35) 100%);
+    transition: background 0.25s ease;
+  }
+
+  .video-wrap:hover::after {
+    background: linear-gradient(135deg,
+      rgba(184, 69, 31, 0.25) 0%,
+      rgba(27, 22, 18, 0.55) 100%);
+  }
+
+  .play-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 84px;
+    height: 84px;
+    background: var(--paper);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .video-wrap:hover .play-button {
+    background: var(--accent);
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  .play-button svg {
+    width: 32px;
+    height: 32px;
+    fill: var(--accent);
+    margin-left: 4px;
+    transition: fill 0.25s ease;
+  }
+
+  .video-wrap:hover .play-button svg {
+    fill: var(--paper);
+  }
+
+  .play-label {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--paper);
+    padding: 8px 14px;
+    background: rgba(27, 22, 18, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .video-meta {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .video-meta a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .video-meta a:hover { color: var(--accent-deep); }
+
+  /* ============ NOTES ============ */
+  .notes-section {
+    margin: 48px 0;
+    padding: 32px;
+    background: var(--paper-soft);
+    border-left: 3px solid var(--accent);
+  }
+
+  .notes-section h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 400;
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  .notes-section ul {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .notes-section li {
+    padding: 8px 0 8px 28px;
+    position: relative;
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+
+  .notes-section li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  .notes-section code {
+    font-family: var(--mono);
+    background: rgba(184, 69, 31, 0.1);
+    padding: 1px 6px;
+    font-size: 14px;
+    color: var(--accent-deep);
+  }
+
+  /* ============ QUIZ ============ */
+  .quiz-section {
+    margin: 56px 0;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .quiz-header {
+    margin-bottom: 32px;
+  }
+
+  .quiz-header h3 {
+    font-family: var(--display);
+    font-size: 40px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .quiz-header .quiz-meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .question-block {
+    margin-bottom: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .question-block:last-of-type {
+    border-bottom: none;
+  }
+
+  .question-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .question-text {
+    font-family: var(--display);
+    font-size: 24px;
+    line-height: 1.35;
+    margin-bottom: 20px;
+    color: var(--ink);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--paper-soft);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 17px;
+    color: var(--ink-soft);
+  }
+
+  .option-label:hover {
+    background: var(--paper-warm);
+    color: var(--ink);
+  }
+
+  .option-label input[type="radio"] {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 50%;
+    margin-top: 3px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.15s;
+  }
+
+  .option-label input[type="radio"]:checked {
+    border-color: var(--accent);
+  }
+
+  .option-label input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .option-label input[type="radio"]:checked ~ .option-text {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .option-letter {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Result states */
+  .option-label.correct {
+    background: rgba(74, 107, 58, 0.12);
+    border-color: var(--success);
+  }
+
+  .option-label.incorrect {
+    background: rgba(161, 58, 42, 0.1);
+    border-color: var(--error);
+  }
+
+  .option-label.correct .option-letter,
+  .option-label.correct .option-text { color: var(--success); }
+  .option-label.incorrect .option-letter,
+  .option-label.incorrect .option-text { color: var(--error); }
+
+  .feedback {
+    margin-top: 14px;
+    padding: 14px 18px;
+    font-size: 15px;
+    border-left: 2px solid;
+    background: var(--paper);
+    font-style: italic;
+    color: var(--ink-soft);
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { border-color: var(--success); }
+  .feedback.incorrect { border-color: var(--error); }
+
+  /* Quiz actions */
+  .quiz-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  button.btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  button.btn:hover {
+    background: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  button.btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+
+  button.btn.secondary:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  button.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .score-display {
+    font-family: var(--display);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .score-display .score-value {
+    font-family: var(--mono);
+    font-style: normal;
+    color: var(--accent);
+    font-size: 18px;
+    margin-left: 8px;
+  }
+
+  /* ============ LESSON FOOTER NAV ============ */
+  .lesson-footer-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .nav-btn {
+    flex: 1;
+    max-width: 280px;
+    padding: 20px 24px;
+    background: transparent;
+    border: 1px solid var(--rule);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .nav-btn:hover {
+    background: var(--paper-soft);
+    border-color: var(--ink);
+  }
+
+  .nav-btn.next { text-align: right; margin-left: auto; }
+
+  .nav-btn-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .nav-btn-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-style: italic;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* ============ COMPLETION CARD ============ */
+  .completion-card {
+    display: none;
+    margin: 40px 0;
+    padding: 40px;
+    background: linear-gradient(135deg, var(--paper-warm) 0%, var(--paper-soft) 100%);
+    border: 1px solid var(--accent);
+    text-align: center;
+  }
+
+  .completion-card.show { display: block; }
+
+  .completion-card h4 {
+    font-family: var(--display);
+    font-size: 36px;
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .completion-card p {
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="course-header">
+      <div class="breadcrumb">
+        <span>Course</span>
+        <span class="dot"></span>
+        <span>04 / Web</span>
+        <span class="dot"></span>
+        <span id="lesson-count-display">5 Lessons</span>
+      </div>
+      <h1 class="course-title">Web Apps <em>+ LLMs</em></h1>
+      <p class="course-subtitle">Integrate large language models into the web apps you already build. APIs, prompts, RAG, tool use, and MCP — explained for builders who ship.</p>
+      <div class="progress-row">
+        <span>Progress</span>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span id="progress-text">0 / 5 completed</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="lessons-nav">
+        <div class="nav-label">Lessons</div>
+        <ol class="lesson-list" id="lesson-list"></ol>
+      </aside>
+
+      <main class="lesson-view" id="lesson-view">
+        <!-- populated by JS -->
+      </main>
+    </div>
+  </div>
+
+<script>
+  // ====================================================================
+  // COURSE DATA
+  // ====================================================================
+    const lessons = [
+      {
+          "id": 0,
+          "title": "Your first API call",
+          "titleAccent": "Claude & OpenAI from scratch",
+          "description": "Before anything else: how to actually call an LLM from code. Authentication, message format, streaming, system prompts, and the basic loop every AI feature is built on.",
+          "videoId": "kyB68hS-vco",
+          "videoTitle": "The Complete Claude Anthropic Tutorial",
+          "videoAuthor": "AI Tutorial",
+          "notes": [
+              "Get API keys: <code>console.anthropic.com</code> for Claude, <code>platform.openai.com</code> for OpenAI. Store as env vars, never commit them.",
+              "Both APIs use a <code>messages</code> array of <code>{role, content}</code> objects \u2014 system prompt + alternating user/assistant turns",
+              "Use <code>streaming</code> for chat UIs \u2014 show tokens as they arrive instead of waiting for the whole response",
+              "<code>temperature</code> controls randomness: 0 for deterministic tasks (classification, extraction), 0.7+ for creative output",
+              "Always handle rate limits and retries \u2014 both APIs return clear <code>429</code> errors with <code>retry-after</code> headers"
+          ],
+          "quiz": [
+              {
+                  "q": "What's the most important rule about storing API keys?",
+                  "options": [
+                      "Hard-code them so they're easy to find",
+                      "Store in environment variables and never commit them to git",
+                      "Email them to your team",
+                      "Put them in a README file"
+                  ],
+                  "answer": 1,
+                  "feedback": "Leaked API keys are one of the most common \u2014 and expensive \u2014 mistakes. Env vars + a secrets manager are the minimum."
+              },
+              {
+                  "q": "Why use streaming for chat UIs?",
+                  "options": [
+                      "It's cheaper",
+                      "Tokens appear as they're generated \u2014 much better perceived speed than waiting for the full response",
+                      "It uses less memory",
+                      "It's required by law"
+                  ],
+                  "answer": 1,
+                  "feedback": "Streaming is a UX feature. A 5-second response feels instant when the first words show up at 200ms."
+              },
+              {
+                  "q": "What temperature setting suits a structured-data extraction task?",
+                  "options": [
+                      "Temperature 0 \u2014 deterministic, consistent output",
+                      "Temperature 1.5 \u2014 maximally creative",
+                      "Random temperature each time",
+                      "Temperature doesn't matter"
+                  ],
+                  "answer": 0,
+                  "feedback": "For extraction, classification, and structured outputs you want repeatability. Temperature 0 (or near it) gives you that."
+              }
+          ]
+      },
+      {
+          "id": 1,
+          "title": "Prompt engineering",
+          "titleAccent": "for developers, not influencers",
+          "description": "Forget the 'magic words' content. Real prompt engineering is structured, testable, and version-controlled \u2014 closer to writing functions than writing copy. Here's the working developer's view.",
+          "videoId": "8ib4Qnh2HFE",
+          "videoTitle": "Full AI Prompting Course with Andrew Ng",
+          "videoAuthor": "DeepLearning.AI",
+          "notes": [
+              "Two foundational principles: <em>write clear, specific instructions</em> and <em>give the model time to think</em> (chain of thought)",
+              "Use <code>delimiters</code> (XML tags, triple backticks) to clearly separate instructions, context, and data",
+              "Specify output format explicitly \u2014 JSON schema, fields, types \u2014 especially when the result feeds downstream code",
+              "Few-shot examples beat long descriptions \u2014 show the model 2-3 input/output pairs",
+              "Treat prompts like code: store in version control, run evals, iterate based on failure cases"
+          ],
+          "quiz": [
+              {
+                  "q": "Which is closer to real-world prompt engineering practice?",
+                  "options": [
+                      "Searching for magic 'jailbreak' phrases on Twitter",
+                      "Writing clear instructions, using delimiters, specifying output format, and iterating with evals",
+                      "Hoping the model figures it out",
+                      "Using only short, vague prompts"
+                  ],
+                  "answer": 1,
+                  "feedback": "Prompt engineering is engineering. Specifications, examples, version control, evaluation \u2014 the same hygiene you use for any code."
+              },
+              {
+                  "q": "Why use delimiters like XML tags or triple backticks in prompts?",
+                  "options": [
+                      "Decoration",
+                      "To clearly separate instructions, context, and user data \u2014 reduces ambiguity",
+                      "Required by law",
+                      "Speed up inference"
+                  ],
+                  "answer": 1,
+                  "feedback": "Delimiters help the model parse the structure of your prompt. They also defend against prompt injection from untrusted input."
+              },
+              {
+                  "q": "What is a 'few-shot' prompt?",
+                  "options": [
+                      "A very short prompt",
+                      "A prompt that includes 2-3 input/output examples to demonstrate the task",
+                      "A prompt sent multiple times",
+                      "A prompt with no instructions"
+                  ],
+                  "answer": 1,
+                  "feedback": "Few-shot examples are one of the highest-leverage techniques. Showing the model what you want beats describing it abstractly."
+              }
+          ]
+      },
+      {
+          "id": 2,
+          "title": "RAG",
+          "titleAccent": "grounding AI in your data",
+          "description": "Out-of-the-box LLMs don't know about your data, your docs, or anything past their training cutoff. RAG fixes that \u2014 retrieve relevant context at query time and feed it to the model.",
+          "videoId": "xf3gAFclwqo",
+          "videoTitle": "Build a Chatbot with RAG in 10 minutes | Python, LangChain, OpenAI",
+          "videoAuthor": "Tech with Tim",
+          "notes": [
+              "RAG pipeline: <code>your docs \u2192 chunk \u2192 embed \u2192 store in vector DB \u2192 retrieve top-k matches \u2192 inject into prompt \u2192 generate</code>",
+              "Vector DB options: <code>Pinecone</code>, <code>Qdrant</code>, <code>Weaviate</code>, <code>pgvector</code> (PostgreSQL), <code>FAISS</code> (local)",
+              "Embedding model choice matters: <code>text-embedding-3-small</code> (OpenAI) is the value-pick; bigger models cost more for marginal gain",
+              "Chunk size sweet spot is usually 200-800 tokens with some overlap \u2014 too small loses context, too big loses precision",
+              "Always cite sources in the response \u2014 let users verify and trust the answer"
+          ],
+          "quiz": [
+              {
+                  "q": "What problem does RAG solve?",
+                  "options": [
+                      "Slow inference",
+                      "LLMs don't know about your private data or anything past their training cutoff",
+                      "High costs",
+                      "UI design"
+                  ],
+                  "answer": 1,
+                  "feedback": "RAG is how you ground LLM output in <em>your</em> world \u2014 your docs, your customers, your real-time data."
+              },
+              {
+                  "q": "What's the role of an embedding model in RAG?",
+                  "options": [
+                      "Generates the final answer",
+                      "Converts text into vectors so similar meanings can be found by similarity search",
+                      "Stores user passwords",
+                      "Compresses files"
+                  ],
+                  "answer": 1,
+                  "feedback": "Embeddings turn text into points in vector space. Similar meanings land close together \u2014 which is how semantic search works."
+              },
+              {
+                  "q": "What's a typical good chunk size for documents in RAG?",
+                  "options": [
+                      "1 word",
+                      "200-800 tokens with some overlap",
+                      "The entire document as one chunk",
+                      "Exactly 50,000 tokens"
+                  ],
+                  "answer": 1,
+                  "feedback": "Sweet spot varies, but 200-800 tokens with 10-20% overlap is a reasonable starting point for most prose content."
+              }
+          ]
+      },
+      {
+          "id": 3,
+          "title": "Function calling",
+          "titleAccent": "let the AI take action",
+          "description": "When you give an LLM tools it can call \u2014 APIs, database queries, code execution \u2014 it stops being a chatbot and becomes an agent. Function calling is the standard protocol.",
+          "videoId": "I1qOfbNVur0",
+          "videoTitle": "OpenAI Function Calling | LLM Tools Essentials",
+          "videoAuthor": "Irtiza Hafiz",
+          "notes": [
+              "You define tools with a JSON schema (name, description, parameters). The model decides when to call them and with what args.",
+              "The flow: <code>model returns tool_call \u2192 you execute the function \u2192 send result back \u2192 model uses it to compose final answer</code>",
+              "Same concept in both APIs: OpenAI calls it <em>function calling</em>, Anthropic calls it <em>tool use</em> \u2014 interchangeable terms",
+              "Use <code>strict: true</code> (OpenAI) or strict schemas (Anthropic) to guarantee valid arguments \u2014 no parsing fragility",
+              "Tool descriptions matter enormously \u2014 write them like docstrings for a junior developer, not like marketing copy"
+          ],
+          "quiz": [
+              {
+                  "q": "In function calling, what does the model actually return?",
+                  "options": [
+                      "The result of running the function",
+                      "A structured request to call a function with specific arguments",
+                      "Plain English instructions",
+                      "Source code"
+                  ],
+                  "answer": 1,
+                  "feedback": "The model proposes the call \u2014 your code actually executes the function and feeds the result back. The model doesn't run anything itself."
+              },
+              {
+                  "q": "Are 'function calling' (OpenAI) and 'tool use' (Anthropic) different concepts?",
+                  "options": [
+                      "Yes, completely different",
+                      "No \u2014 same concept, different vendor naming",
+                      "Tool use is older and deprecated",
+                      "Function calling is only for math"
+                  ],
+                  "answer": 1,
+                  "feedback": "Both APIs implement the same pattern. Vendors picked different names, but the mechanics and concepts are interchangeable."
+              },
+              {
+                  "q": "What's the most overlooked but impactful part of a function/tool definition?",
+                  "options": [
+                      "The function name",
+                      "The description \u2014 written like documentation for a junior developer",
+                      "The HTTP method",
+                      "The function's color"
+                  ],
+                  "answer": 1,
+                  "feedback": "The model picks tools based on descriptions. Vague description = model picks wrong tool. Treat descriptions as part of the contract."
+              }
+          ]
+      },
+      {
+          "id": 4,
+          "title": "Model Context Protocol",
+          "titleAccent": "the USB-C for AI",
+          "description": "MCP is an open standard for connecting AI to your tools and data \u2014 instead of building bespoke integrations for every app, you implement once and any MCP-compatible client (Claude, ChatGPT, Cursor, your app) can use it.",
+          "videoId": "kQmXtrmQ5Zg",
+          "videoTitle": "Building Agents with Model Context Protocol \u2014 Full Workshop",
+          "videoAuthor": "Mahesh Murag, Anthropic",
+          "notes": [
+              "MCP is an open protocol (created by Anthropic, now Linux Foundation) for standardizing AI-to-tool integration",
+              "Two roles: <code>MCP server</code> (exposes tools/data \u2014 your code) and <code>MCP client</code> (the AI app \u2014 Claude, ChatGPT, Cursor)",
+              "Three primitives: <code>tools</code> (model-controlled actions), <code>resources</code> (app-controlled data), <code>prompts</code> (user-controlled templates)",
+              "Pre-built MCP servers exist for Google Drive, Slack, GitHub, Postgres, and more \u2014 wire up integrations in minutes",
+              "Build your own MCP server with the official SDKs (Python, TypeScript, Java, C#, Go) \u2014 and it works everywhere MCP is supported"
+          ],
+          "quiz": [
+              {
+                  "q": "What is the Model Context Protocol (MCP)?",
+                  "options": [
+                      "A proprietary Anthropic-only API",
+                      "An open standard for connecting AI applications to tools and data sources",
+                      "A new programming language",
+                      "A type of vector database"
+                  ],
+                  "answer": 1,
+                  "feedback": "MCP is open and vendor-neutral. Build a server once, and any MCP-compatible client \u2014 Claude, ChatGPT, Cursor, your custom app \u2014 can use it."
+              },
+              {
+                  "q": "What's the most common analogy used to describe MCP?",
+                  "options": [
+                      "Bluetooth for AI",
+                      "USB-C for AI applications \u2014 one standard port for many connections",
+                      "Wi-Fi for AI",
+                      "Email for AI"
+                  ],
+                  "answer": 1,
+                  "feedback": "USB-C captures it well: one universal interface replaces dozens of bespoke connectors."
+              },
+              {
+                  "q": "Which of these is NOT one of MCP's three core primitives?",
+                  "options": [
+                      "Tools",
+                      "Resources",
+                      "Prompts",
+                      "Triggers"
+                  ],
+                  "answer": 3,
+                  "feedback": "Tools (model-controlled), Resources (app-controlled), Prompts (user-controlled). Triggers are not part of the MCP spec."
+              }
+          ]
+      }
+  ];
+
+  // ====================================================================
+  // STATE
+  // ====================================================================
+  const state = {
+    current: 0,
+    completed: new Set(),
+    answers: {} // lessonId -> [answerIdx, ...]
+  };
+
+  // ====================================================================
+  // RENDERERS
+  // ====================================================================
+  function renderSidebar() {
+    const list = document.getElementById('lesson-list');
+    list.innerHTML = lessons.map((lesson, i) => `
+      <li class="lesson-item ${i === state.current ? 'active' : ''} ${state.completed.has(i) ? 'completed' : ''}" data-lesson="${i}">
+        <span class="lesson-num-display">0${i + 1}</span>
+        <span class="lesson-title-display">${lesson.title} — <em>${lesson.titleAccent}</em></span>
+        <span class="lesson-status-display">${state.completed.has(i) ? '✓' : '○'}</span>
+      </li>
+    `).join('');
+
+    list.querySelectorAll('.lesson-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const idx = parseInt(item.dataset.lesson);
+        state.current = idx;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function renderProgress() {
+    const total = lessons.length;
+    const done = state.completed.size;
+    const pct = (done / total) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = `${done} / ${total} completed`;
+  }
+
+  function renderLesson() {
+    const l = lessons[state.current];
+    const userAnswers = state.answers[l.id] || [];
+    const submitted = userAnswers.length === l.quiz.length && userAnswers.every(a => a !== undefined && a !== null);
+
+    const view = document.getElementById('lesson-view');
+    view.innerHTML = `
+      <div class="lesson-header">
+        <span class="lesson-tag">Lesson ${String(state.current + 1).padStart(2, '0')} of ${String(lessons.length).padStart(2, '0')}</span>
+        <h2 class="lesson-title-main">${l.title} <em>— ${l.titleAccent}</em></h2>
+        <p class="lesson-description">${l.description}</p>
+      </div>
+
+      <section class="video-section">
+        <div class="section-label">Watch</div>
+        <a class="video-wrap" href="https://www.youtube.com/watch?v=${l.videoId}" target="_blank" rel="noopener" aria-label="Watch ${l.videoTitle} on YouTube">
+          <img
+            src="https://img.youtube.com/vi/${l.videoId}/maxresdefault.jpg"
+            onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${l.videoId}/hqdefault.jpg';"
+            alt="${l.videoTitle}">
+          <div class="play-button">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="play-label">▶ Watch on YouTube</div>
+        </a>
+        <div class="video-meta">
+          <span>"${l.videoTitle}"</span>
+          <span>· ${l.videoAuthor}</span>
+          <a href="https://www.youtube.com/watch?v=${l.videoId}" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        </div>
+      </section>
+
+      <section class="notes-section">
+        <h3>Key takeaways</h3>
+        <ul>
+          ${l.notes.map(n => `<li>${n}</li>`).join('')}
+        </ul>
+      </section>
+
+      <section class="quiz-section">
+        <div class="quiz-header">
+          <h3>Knowledge check</h3>
+          <div class="quiz-meta">${l.quiz.length} questions · Multiple choice</div>
+        </div>
+
+        <form id="quiz-form">
+          ${l.quiz.map((q, qi) => `
+            <div class="question-block" data-question="${qi}">
+              <div class="question-num">Question ${qi + 1}</div>
+              <div class="question-text">${q.q}</div>
+              <div class="options">
+                ${q.options.map((opt, oi) => `
+                  <label class="option-label" data-option="${oi}">
+                    <input type="radio" name="q${qi}" value="${oi}" ${userAnswers[qi] === oi ? 'checked' : ''}>
+                    <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
+                    <span class="option-text">${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <div class="feedback" id="fb-${qi}">${q.feedback}</div>
+            </div>
+          `).join('')}
+        </form>
+
+        <div class="quiz-actions">
+          <button class="btn" id="submit-btn">${submitted ? 'Review answers' : 'Submit quiz'}</button>
+          <button class="btn secondary" id="reset-btn">Reset</button>
+          <span class="score-display" id="score-display" style="display: ${submitted ? 'inline' : 'none'};">Your score:<span class="score-value" id="score-value"></span></span>
+        </div>
+
+        <div class="completion-card" id="completion-card">
+          <h4>Lesson complete</h4>
+          <p>Nice work. Move on to the next lesson — or take a break and come back tomorrow.</p>
+        </div>
+      </section>
+
+      <nav class="lesson-footer-nav">
+        ${state.current > 0 ? `
+          <button class="nav-btn prev" id="prev-btn">
+            <span class="nav-btn-label">← Previous</span>
+            <span class="nav-btn-title">${lessons[state.current - 1].title}</span>
+          </button>
+        ` : `<div></div>`}
+
+        ${state.current < lessons.length - 1 ? `
+          <button class="nav-btn next" id="next-btn">
+            <span class="nav-btn-label">Next →</span>
+            <span class="nav-btn-title">${lessons[state.current + 1].title}</span>
+          </button>
+        ` : `
+          <button class="nav-btn next" id="finish-btn" style="border-color: var(--accent); color: var(--accent);">
+            <span class="nav-btn-label">★ Final lesson</span>
+            <span class="nav-btn-title">Back to start</span>
+          </button>
+        `}
+      </nav>
+    `;
+
+    wireUpQuiz(l, submitted);
+    wireUpNav();
+
+    if (submitted) {
+      showQuizResults(l);
+    }
+  }
+
+  function wireUpQuiz(lesson, alreadySubmitted) {
+    const form = document.getElementById('quiz-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Live update of selected answer in state
+    form.addEventListener('change', (e) => {
+      if (e.target.type === 'radio') {
+        const qIdx = parseInt(e.target.name.replace('q', ''));
+        const val = parseInt(e.target.value);
+        if (!state.answers[lesson.id]) state.answers[lesson.id] = [];
+        state.answers[lesson.id][qIdx] = val;
+      }
+    });
+
+    submitBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const answers = state.answers[lesson.id] || [];
+      if (answers.filter(a => a !== undefined && a !== null).length < lesson.quiz.length) {
+        submitBtn.textContent = 'Please answer all questions';
+        setTimeout(() => { submitBtn.textContent = 'Submit quiz'; }, 1800);
+        return;
+      }
+      showQuizResults(lesson);
+      // Mark lesson complete if score >= 2/3
+      const correct = answers.filter((a, i) => a === lesson.quiz[i].answer).length;
+      if (correct / lesson.quiz.length >= 0.66) {
+        state.completed.add(state.current);
+      }
+      renderSidebar();
+      renderProgress();
+
+      const card = document.getElementById('completion-card');
+      if (correct === lesson.quiz.length) {
+        card.classList.add('show');
+      }
+    });
+
+    resetBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      delete state.answers[lesson.id];
+      state.completed.delete(state.current);
+      renderAll();
+    });
+  }
+
+  function showQuizResults(lesson) {
+    const answers = state.answers[lesson.id] || [];
+    let correctCount = 0;
+
+    lesson.quiz.forEach((q, qi) => {
+      const block = document.querySelector(`.question-block[data-question="${qi}"]`);
+      const userAns = answers[qi];
+      const isCorrect = userAns === q.answer;
+      if (isCorrect) correctCount++;
+
+      // Mark options
+      block.querySelectorAll('.option-label').forEach((label, oi) => {
+        label.classList.remove('correct', 'incorrect');
+        if (oi === q.answer) label.classList.add('correct');
+        else if (oi === userAns) label.classList.add('incorrect');
+        // Lock the inputs
+        label.querySelector('input').disabled = true;
+      });
+
+      // Show feedback
+      const fb = document.getElementById(`fb-${qi}`);
+      fb.classList.add('show');
+      fb.classList.add(isCorrect ? 'correct' : 'incorrect');
+    });
+
+    const display = document.getElementById('score-display');
+    const value = document.getElementById('score-value');
+    display.style.display = 'inline';
+    value.textContent = `${correctCount} / ${lesson.quiz.length}`;
+
+    document.getElementById('submit-btn').textContent = 'Submitted';
+    document.getElementById('submit-btn').disabled = true;
+  }
+
+  function wireUpNav() {
+    const prev = document.getElementById('prev-btn');
+    const next = document.getElementById('next-btn');
+    const finish = document.getElementById('finish-btn');
+
+    if (prev) prev.addEventListener('click', () => {
+      state.current = Math.max(0, state.current - 1);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    if (next) next.addEventListener('click', () => {
+      state.current = Math.min(lessons.length - 1, state.current + 1);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    if (finish) finish.addEventListener('click', () => {
+      state.current = 0;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function renderAll() {
+    renderSidebar();
+    renderProgress();
+    renderLesson();
+  }
+
+  // INIT
+  document.getElementById('lesson-count-display').textContent = `${lessons.length} Lessons`;
+  renderAll();
+</script>
+</body>
+</html>

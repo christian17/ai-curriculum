@@ -21,9 +21,9 @@ Built for working developers. No prior AI experience required.
 | # | Course | Status | Lessons | Time |
 |---|--------|:------:|:-------:|:----:|
 | 01 | **AI Coding Assistants** — Claude Code, Cursor, Copilot, Amazon Q | ✅ Available | 5 | ~3h |
-| 02 | **Salesforce + AI** — Einstein, Prompt Builder, Agentforce | 🔒 Coming soon | 5 | ~3h |
-| 03 | **AI on AWS** — Bedrock, Knowledge Bases, Agents, AgentCore | 🔒 Coming soon | 5 | ~3h |
-| 04 | **Web Apps + LLMs** — APIs, RAG, function calling, MCP | 🔒 Coming soon | 5 | ~3h |
+| 02 | **Salesforce + AI** — Einstein, Prompt Builder, Agentforce | ✅ Available | 5 | ~3h |
+| 03 | **AI on AWS** — Bedrock, Knowledge Bases, Agents, AgentCore | ✅ Available | 5 | ~3h |
+| 04 | **Web Apps + LLMs** — APIs, RAG, function calling, MCP | ✅ Available | 5 | ~3h |
 
 **Total:** 20 lessons · ~12 hours · $0
 
@@ -67,9 +67,9 @@ For an AWS-native deploy: upload to an S3 bucket with static website hosting ena
 ai-curriculum/
 ├── index.html                            # Landing page (course portal)
 ├── ai-coding-assistants-course.html      # Course 01
-├── salesforce-ai-course.html             # Course 02 (coming soon)
-├── ai-on-aws-course.html                 # Course 03 (coming soon)
-├── web-apps-llms-course.html             # Course 04 (coming soon)
+├── salesforce-ai-course.html             # Course 02
+├── ai-on-aws-course.html                 # Course 03
+├── web-apps-llms-course.html             # Course 04
 └── README.md
 ```
 
